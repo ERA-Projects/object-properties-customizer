@@ -34,7 +34,7 @@ h3-cb-pwa/
 │   ├── theme-management.js # Dark/light toggle (CSS vars + localStorage)
 │   ├── validation.js       # Input validation: properties, wav, def, save button
 │   ├── pwa-setup.js        # Service worker registration + install prompt
-│   └── service-worker.js   # Cache-first offline strategy (v1.2)
+│   └── service-worker.js   # Cache-first offline strategy (v1.3)
 ├── lang/
 │   ├── en.json             # English translations (~210 keys)
 │   └── ru.json             # Russian translations (~210 keys)
@@ -254,7 +254,7 @@ Toggle via `data-theme` attribute on `<html>`. Persisted to `localStorage('theme
 
 **manifest.json:** `name: "Heroes 3: ERA Objects Editor"`, `display: standalone`, icons 64/192/512px.
 
-**service-worker.js (v1.2):** Cache-first strategy. Caches: `index.html`, `styles.css`, `main.js`, `manifest.json`, both lang files, 3 icon sizes.
+**service-worker.js (v1.3):** Cache-first strategy. Caches: `index.html`, `styles.css`, `main.js`, `manifest.json`, both lang files, 3 icon sizes.
 
 **Install prompt:** Captured via `beforeinstallprompt` event. Button hidden by default, shown when installable.
 
