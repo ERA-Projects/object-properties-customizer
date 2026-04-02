@@ -27,6 +27,7 @@ export const dom = {
     soundEnterInput: document.getElementById('sound-enter'),
     soundLoopInput: document.getElementById('sound-loop'),
     textVisitTextarea: document.getElementById('text-visit'),
+    textVictoryTextarea: document.getElementById('text-victory'),
     statesItemsContainer: document.getElementById('states-items'),
     addStateButton: document.getElementById('add-state'),
     // Bottom Controls
@@ -62,6 +63,8 @@ export const dom = {
     closeGridPopup: document.getElementById('close-grid-popup'),
     applyGrid: document.getElementById('apply-grid'),
     cancelGrid: document.getElementById('cancel-grid'),
+    resetGrid: document.getElementById('reset-grid'),
+    clearGrid: document.getElementById('clear-grid'),
     defendersButton: document.getElementById('defenders-button'),
     attackersButton: document.getElementById('attackers-button'),
     currentMode: document.getElementById('current-mode'),

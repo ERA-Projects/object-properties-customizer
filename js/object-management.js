@@ -313,8 +313,14 @@ export const captureFormState = (dom) => {
         }
     }
 
-    if (document.getElementById('text-checkbox').checked && dom.textVisitTextarea.value.trim()) {
-        formData.text = { visit: dom.textVisitTextarea.value };
+    if (document.getElementById('text-checkbox').checked) {
+        const visit = dom.textVisitTextarea.value;
+        const victory = dom.textVictoryTextarea.value;
+        if (visit.trim() || victory.trim()) {
+            formData.text = {};
+            if (visit.trim()) formData.text.visit = visit;
+            if (victory.trim()) formData.text.victory = victory;
+        }
     }
 
     // Troop Placement
@@ -496,8 +502,8 @@ export const captureFormState = (dom) => {
                         
                         stateObj.resources = [
                             !isNaN(wood) ? wood : 0,
-                            !isNaN(ore) ? ore : 0,
                             !isNaN(mercury) ? mercury : 0,
+                            !isNaN(ore) ? ore : 0,
                             !isNaN(sulfur) ? sulfur : 0,
                             !isNaN(crystal) ? crystal : 0,
                             !isNaN(gems) ? gems : 0,
@@ -696,15 +702,20 @@ export const loadObjectData = (
     }
     
     // Restore text field
-    if (data.text && data.text.visit) {
+    if (data.text && (data.text.visit || data.text.victory)) {
         const textCheckbox = document.getElementById('text-checkbox');
         if (textCheckbox) {
             textCheckbox.checked = true;
             textCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        dom.textVisitTextarea.value = data.text.visit;
-        // Update line break indicators
-        updateLineBreakIndicators(dom.textVisitTextarea);
+        if (data.text.visit) {
+            dom.textVisitTextarea.value = data.text.visit;
+            updateLineBreakIndicators(dom.textVisitTextarea);
+        }
+        if (data.text.victory) {
+            dom.textVictoryTextarea.value = data.text.victory;
+            updateLineBreakIndicators(dom.textVictoryTextarea);
+        }
     }
     
     // Restore troop placement
@@ -1147,7 +1158,7 @@ export const populateStateItem = (stateItem, stateData, updateSpellTabs) => {
             resourcesCheckbox.checked = true;
             resourcesCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
             
-            const resourceTypes = ['wood', 'ore', 'mercury', 'sulfur', 'crystal', 'gems', 'gold', 'mithril'];
+            const resourceTypes = ['wood', 'mercury', 'ore', 'sulfur', 'crystal', 'gems', 'gold', 'mithril'];
             resourceTypes.forEach((type, idx) => {
                 if (stateData.resources[idx] !== undefined) {
                     const input = stateItem.querySelector(`.state-resources-${type}`);

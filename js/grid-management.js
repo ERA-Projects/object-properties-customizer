@@ -10,6 +10,10 @@ const DEFAULT_BANK_FALSE_ATTACKERS = ['01', '35', '69', '86', '103', '137', '171
 const DEFAULT_BANK_FALSE_DEFENDERS = ['15', '49', '83', '100', '117', '151', '185'];
 const MAX_GRID_SELECTIONS = 7;
 
+// Permanently blocked cells per mode
+const ATTACKERS_BLOCKED_CELLS = ['15', '32', '49', '66', '83', '100', '117', '134', '151', '168', '185'];
+const DEFENDERS_BLOCKED_CELLS = ['01', '18', '35', '52', '69', '86', '103', '120', '137', '154', '171'];
+
 // State variables for grid
 let currentGridMode = 'attackers';
 const defendersList = [];
@@ -39,6 +43,8 @@ const updateGridTranslations = (translations) => {
         dom.gridPopupTitle.textContent = translations.customizeGrid || 'Customize Troop Placement';
         dom.applyGrid.textContent = translations.apply || 'Apply';
         dom.cancelGrid.textContent = translations.cancel || 'Cancel';
+        dom.resetGrid.textContent = translations.gridReset || 'Reset';
+        dom.clearGrid.textContent = translations.gridClear || 'Clear';
         dom.defendersButton.textContent = translations.defenders || 'Defenders';
         dom.attackersButton.textContent = translations.attackers || 'Attackers';
         dom.currentMode.textContent = currentGridMode === 'defenders' ? 
@@ -151,6 +157,17 @@ const updateBlockedCells = () => {
         cell.classList.remove('blocked');
     });
     
+    // Apply permanent blocks based on current mode
+    const permanentBlocked = currentGridMode === 'attackers' ? ATTACKERS_BLOCKED_CELLS : DEFENDERS_BLOCKED_CELLS;
+    permanentBlocked.forEach(cellId => {
+        const cellElement = document.querySelector(`.hex-cell[data-id="${cellId}"]`);
+        if (cellElement && !cellElement.classList.contains('border-cell') &&
+            !cellElement.classList.contains('attackers') && 
+            !cellElement.classList.contains('defenders')) {
+            cellElement.classList.add('blocked');
+        }
+    });
+    
     // Then block cells to the right of attackers
     document.querySelectorAll('.hex-cell.attackers').forEach(cell => {
         const cellId = cell.dataset.id;
@@ -217,32 +234,40 @@ const toggleCellSelection = (cell) => {
         return; // Can't select a cell that's already in the other array
     }
     
-    // Check if the cell is blocked
-    if (cell.classList.contains('blocked')) {
-        return; // Can't select a blocked cell
-    }
+    // Determine if this is a first click that will clear defaults
+    const isFirstClickClearingDefaults = 
+        (currentGridMode === 'defenders' && usingDefaultDefenders) || 
+        (currentGridMode === 'attackers' && usingDefaultAttackers);
     
-    // Check for adjacent occupied cells based on mode
-    if (currentGridMode === 'attackers') {
-        // Get cell to the right
-        const { rightCell } = getAdjacentCells(cellId);
-        // Check if the right cell is already an attacker (can't have attackers next to each other horizontally)
-        if (rightCell && attackersList.includes(rightCell)) {
-            return; // Can't select a cell with an attacker to its right
+    // If NOT clearing defaults, apply normal blocked/adjacency checks
+    if (!isFirstClickClearingDefaults) {
+        // Check if the cell is blocked
+        if (cell.classList.contains('blocked')) {
+            return; // Can't select a blocked cell
         }
-    } else { // defenders mode
-        // Get cell to the left
-        const { leftCell } = getAdjacentCells(cellId);
-        // Check if the left cell is already a defender (can't have defenders next to each other horizontally)
-        if (leftCell && defendersList.includes(leftCell)) {
-            return; // Can't select a cell with a defender to its left
+        
+        // Check for adjacent occupied cells based on mode
+        if (currentGridMode === 'attackers') {
+            const { rightCell } = getAdjacentCells(cellId);
+            if (rightCell && attackersList.includes(rightCell)) {
+                return;
+            }
+        } else {
+            const { leftCell } = getAdjacentCells(cellId);
+            if (leftCell && defendersList.includes(leftCell)) {
+                return;
+            }
+        }
+    } else {
+        // When clearing defaults, only check permanent blocks and other-side occupation
+        const permanentBlocked = currentGridMode === 'attackers' ? ATTACKERS_BLOCKED_CELLS : DEFENDERS_BLOCKED_CELLS;
+        if (permanentBlocked.includes(cellId)) {
+            return; // Can't select permanently blocked cells
         }
     }
     
     // If using defaults, clear them on first user selection
-    if ((currentGridMode === 'defenders' && usingDefaultDefenders) || 
-        (currentGridMode === 'attackers' && usingDefaultAttackers)) {
-        
+    if (isFirstClickClearingDefaults) {
         // Clear the current array
         currentArray.length = 0;
         
@@ -481,6 +506,10 @@ const updateGridUiBasedOnIsBank = (isBank, translations) => {
         // Hide the Apply button
         dom.applyGrid.style.display = 'none';
         
+        // Hide Reset/Clear buttons
+        dom.resetGrid.style.display = 'none';
+        dom.clearGrid.style.display = 'none';
+        
         // Change Cancel button text to Ok
         dom.cancelGrid.textContent = translations?.ok || 'Ok';
         
@@ -499,6 +528,10 @@ const updateGridUiBasedOnIsBank = (isBank, translations) => {
         
         // Show the Apply button
         dom.applyGrid.style.display = 'block';
+        
+        // Show Reset/Clear buttons
+        dom.resetGrid.style.display = 'block';
+        dom.clearGrid.style.display = 'block';
         
         // Restore Cancel button text
         dom.cancelGrid.textContent = translations?.cancel || 'Cancel';
@@ -558,6 +591,24 @@ const clearTroopLists = () => {
     defendersList.length = 0;
 };
 
+// Clear all selections (including defaults) without reverting to defaults
+const clearAllSelections = (translations) => {
+    usingDefaultAttackers = false;
+    usingDefaultDefenders = false;
+    
+    clearTroopLists();
+    
+    // Update input fields to show empty arrays
+    dom.attackersInput.value = JSON.stringify([]);
+    dom.defendersInput.value = JSON.stringify([]);
+    
+    // Refresh display
+    refreshCellDisplay();
+    updateGridSelectionDisplay(translations);
+    updateBlockedCells();
+    updateSelectionHelpVisibility();
+};
+
 // Reset to defaults based on isBank value
 const resetToDefaults = (isBank, translations) => {
     // Set flags to true
@@ -573,6 +624,13 @@ const resetToDefaults = (isBank, translations) => {
     
     // Update input fields
     updateTroopPlacementInputs(translations);
+    
+    // Refresh display if grid is open
+    if (dom.gridPopup.style.display === 'block') {
+        refreshCellDisplay();
+        updateGridSelectionDisplay(translations);
+        updateBlockedCells();
+    }
     
     // Update selection help visibility when resetting to defaults
     updateSelectionHelpVisibility();
@@ -607,5 +665,6 @@ export {
     setUsingDefaultDefenders,
     clearTroopLists,
     resetToDefaults,
+    clearAllSelections,
     updateSelectionHelpVisibility
 };

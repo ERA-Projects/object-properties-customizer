@@ -353,6 +353,7 @@ const resetForm = (dom) => {
     
     // Clear text field
     document.getElementById('text-visit').value = '';
+    document.getElementById('text-victory').value = '';
     
     // Reset troop placement
     document.getElementById('isBank')?.querySelector('option[value="true"]')?.setAttribute('selected', true);
@@ -659,18 +660,28 @@ const populateOptionalFields = (data, dom, errors) => {
     }
     
     // Text
-    if (data.text && data.text.visit) {
+    if (data.text && (data.text.visit || data.text.victory)) {
         const textCheckbox = document.getElementById('text-checkbox');
         if (textCheckbox && !textCheckbox.checked) {
             textCheckbox.checked = true;
             textCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
         }
         
-        const visitTextarea = document.getElementById('text-visit');
-        if (visitTextarea) {
-            visitTextarea.value = data.text.visit;
-            // Trigger update for line break indicators
-            visitTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+        if (data.text.visit) {
+            const visitTextarea = document.getElementById('text-visit');
+            if (visitTextarea) {
+                visitTextarea.value = data.text.visit;
+                // Trigger update for line break indicators
+                visitTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
+        
+        if (data.text.victory) {
+            const victoryTextarea = document.getElementById('text-victory');
+            if (victoryTextarea) {
+                victoryTextarea.value = data.text.victory;
+                victoryTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+            }
         }
     }
     
@@ -1016,8 +1027,8 @@ const populateStateFields = (stateData, stateIndex, errors) => {
             const mithrilInput = stateItem.querySelector('.state-resources-mithril');
 
             if (woodInput) woodInput.value = stateData.resources[0];
-            if (oreInput) oreInput.value = stateData.resources[1];  
-            if (mercuryInput) mercuryInput.value = stateData.resources[2];
+            if (mercuryInput) mercuryInput.value = stateData.resources[1];
+            if (oreInput) oreInput.value = stateData.resources[2];
             if (sulfurInput) sulfurInput.value = stateData.resources[3];
             if (crystalInput) crystalInput.value = stateData.resources[4];
             if (gemsInput) gemsInput.value = stateData.resources[5];

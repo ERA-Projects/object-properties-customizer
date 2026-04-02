@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#1f2937" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
     <title>Creature Bank Editor for Heroes 3: ERA</title>
-    <base href="/h3-cb-pwa/">
+    <base href="/h3-cb-pwa/"> <!-- Base URL for relative paths, use ./ for local development -->
     <!-- Static Manifest -->
     <link rel="manifest" href="./manifest.json">
     <!-- Favicons -->
@@ -235,6 +235,18 @@
                                 <div class="textarea-container">
                                     <textarea id="text-visit" class="resizable-textarea" placeholder="Welcome message..."></textarea>
                                     <!-- Line break indicators added by JS -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <label class="field-label-small" for="text-victory">
+                                victory <span class="help-icon">?
+                                    <span class="tooltip" id="help-textVictory">Loading help text...</span>
+                                </span>
+                            </label>
+                            <div class="field-input">
+                                <div class="textarea-container">
+                                    <textarea id="text-victory" class="resizable-textarea" placeholder="Victory message..."></textarea>
                                 </div>
                             </div>
                         </div>
@@ -670,12 +682,12 @@
                             <input type="number" class="state-resources-wood" min="0" max="2147483647">
                         </div>
                         <div class="resource-field">
-                            <label class="resource-ore-label"></label>
-                            <input type="number" class="state-resources-ore" min="0" max="2147483647">
-                        </div>
-                        <div class="resource-field">
                             <label class="resource-mercury-label"></label>
                             <input type="number" class="state-resources-mercury" min="0" max="2147483647">
+                        </div>
+                        <div class="resource-field">
+                            <label class="resource-ore-label"></label>
+                            <input type="number" class="state-resources-ore" min="0" max="2147483647">
                         </div>
                         <div class="resource-field">
                             <label class="resource-sulfur-label"></label>
@@ -849,6 +861,10 @@
             <div class="grid-container" id="hex-grid"></div>
             
             <div class="grid-popup-footer">
+                <div class="grid-footer-left">
+                    <button id="reset-grid" class="reset-grid">Reset</button>
+                    <button id="clear-grid" class="clear-grid">Clear</button>
+                </div>
                 <span id="grid-selection-help" class="grid-selection-help"></span>
                 <button id="apply-grid" class="apply-grid">Apply</button>
                 <button id="cancel-grid" class="cancel-grid">Cancel</button>

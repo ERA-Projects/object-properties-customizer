@@ -242,6 +242,7 @@ const updateUILanguage = (dom, updateActions) => {
     updateTooltipContent('help-soundLoop', 'soundLoop');
     updateTooltipContent('help-text', 'text');
     updateTooltipContent('help-textVisit', 'textVisit');
+    updateTooltipContent('help-textVictory', 'textVictory');
     updateTooltipContent('help-states', 'states');
     updateTooltipContent('help-troopPlacement', 'troopPlacement');
     updateTooltipContent('help-isBank', 'isBank');
@@ -274,6 +275,7 @@ const updateUILanguage = (dom, updateActions) => {
     setPlaceholder(dom.soundEnterInput, translations.soundPlaceholder);
     setPlaceholder(dom.soundLoopInput, translations.soundPlaceholder);
     setPlaceholder(dom.textVisitTextarea, translations.textVisitPlaceholder);
+    setPlaceholder(dom.textVictoryTextarea, translations.textVictoryPlaceholder);
     // Placeholders inside dynamic elements are set during cloning
 
     // Update spellFlags dropdown options

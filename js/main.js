@@ -52,6 +52,7 @@ import {
     usingDefaultAttackers,
     usingDefaultDefenders,
     resetToDefaults,
+    clearAllSelections,
     updateTroopPlacementInputs
 } from './grid-management.js';
 // Import JSON handling functionality
@@ -444,6 +445,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Textarea resize handling
         dom.textVisitTextarea.addEventListener('mouseup', () => updateLineBreakIndicators(dom.textVisitTextarea));
         dom.textVisitTextarea.addEventListener('input', () => updateLineBreakIndicators(dom.textVisitTextarea));
+        dom.textVictoryTextarea.addEventListener('mouseup', () => updateLineBreakIndicators(dom.textVictoryTextarea));
+        dom.textVictoryTextarea.addEventListener('input', () => updateLineBreakIndicators(dom.textVictoryTextarea));
 
         // Make sure we update property warnings when subtype changes
         dom.objectSubtypeInput.addEventListener('input', () => {
@@ -816,6 +819,13 @@ document.addEventListener('DOMContentLoaded', () => {
         dom.closeGridPopup.addEventListener('click', closeGridPopup);
         dom.applyGrid.addEventListener('click', () => applyGridSelections(updateJsonPreview));
         dom.cancelGrid.addEventListener('click', closeGridPopup);
+        dom.resetGrid.addEventListener('click', () => {
+            const isBank = dom.isBankSelect.value === 'true';
+            resetToDefaults(isBank, getTranslations());
+        });
+        dom.clearGrid.addEventListener('click', () => {
+            clearAllSelections(getTranslations());
+        });
         dom.defendersButton.addEventListener('click', () => switchGridMode('defenders', getTranslations()));
         dom.attackersButton.addEventListener('click', () => switchGridMode('attackers', getTranslations()));
         dom.disabledCellsToggle.addEventListener('change', toggleDisabledCellsStyle);
@@ -962,6 +972,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (dom.soundEnterInput) dom.soundEnterInput.value = '';
         if (dom.soundLoopInput) dom.soundLoopInput.value = '';
         if (dom.textVisitTextarea) dom.textVisitTextarea.value = '';
+        if (dom.textVictoryTextarea) dom.textVictoryTextarea.value = '';
         
         // Reset properties container
         const propertyItems = dom.propertiesContainer.querySelectorAll('.property-item');

@@ -180,8 +180,14 @@ const buildInnerJsonObject = (dom, usingDefaultAttackers, usingDefaultDefenders)
         }
     }
 
-    if (document.getElementById('text-checkbox').checked && dom.textVisitTextarea.value.trim()) {
-        innerJsonObj.text = { visit: dom.textVisitTextarea.value }; // Keep newlines
+    if (document.getElementById('text-checkbox').checked) {
+        const visit = dom.textVisitTextarea.value;
+        const victory = dom.textVictoryTextarea.value;
+        if (visit.trim() || victory.trim()) {
+            innerJsonObj.text = {};
+            if (visit.trim()) innerJsonObj.text.visit = visit;
+            if (victory.trim()) innerJsonObj.text.victory = victory;
+        }
     }
 
     // --- Optional: States ---
@@ -324,8 +330,8 @@ const buildInnerJsonObject = (dom, usingDefaultAttackers, usingDefaultDefenders)
                         // Create resources array
                         stateObj.resources = [
                             isNaN(wood) ? 0 : wood,
-                            isNaN(ore) ? 0 : ore,
                             isNaN(mercury) ? 0 : mercury,
+                            isNaN(ore) ? 0 : ore,
                             isNaN(sulfur) ? 0 : sulfur,
                             isNaN(crystal) ? 0 : crystal,
                             isNaN(gems) ? 0 : gems,
