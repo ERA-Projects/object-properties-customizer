@@ -7,7 +7,6 @@
     <meta name="theme-color" content="#1f2937" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
     <title>Creature Bank Editor for Heroes 3: ERA</title>
-    <base href="/h3-cb-pwa/"> <!-- Base URL for relative paths, use ./ for local development -->
     <!-- Static Manifest -->
     <link rel="manifest" href="./manifest.json">
     <!-- Favicons -->
@@ -29,6 +28,8 @@
     </div>
     <div>
         <div class="header-controls">
+            <label><input id="extended-info" type="checkbox"> <span id="extended-label">Extended bank dialog</span></label>
+            <a id="dwellings-link" href="./dwellings.html">Dwellings</a>
             <button id="install-pwa" class="install-pwa">Install the App</button>
             <div class="theme-toggle">
                 <button id="theme-toggle-btn">Dark Theme</button>
@@ -178,6 +179,11 @@
             </div>
         </div>
 
+        <div class="field-row">
+            <label class="field-label" for="description" id="description-label">Description</label>
+            <div class="field-input"><textarea id="description" class="resizable-textarea"></textarea></div>
+        </div>
+
         <!-- Sound -->
         <div class="field-group"> <!-- Wrap complex optional fields in their own group for clarity -->
             <div class="field-row">
@@ -247,6 +253,18 @@
                             <div class="field-input">
                                 <div class="textarea-container">
                                     <textarea id="text-victory" class="resizable-textarea" placeholder="Victory message..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <label class="field-label-small" for="text-plundered">
+                                plundered <span class="help-icon">?
+                                    <span class="tooltip" id="help-textPlundered">Loading help text...</span>
+                                </span>
+                            </label>
+                            <div class="field-input">
+                                <div class="textarea-container">
+                                    <textarea id="text-plundered" class="resizable-textarea" placeholder="Plundered message..."></textarea>
                                 </div>
                             </div>
                         </div>
@@ -607,6 +625,16 @@
                 </label>
                 <div class="field-input disabled state-experience-container">
                     <input type="number" class="state-experience-input" min="0" max="2147483647">
+                </div>
+            </div>
+            <div class="field-row">
+                <label class="field-label">
+                    <input type="checkbox" class="state-revealRadius-checkbox" data-controls="state-revealRadius-container">
+                    revealRadius <span class="help-icon">?
+                        <span class="tooltip" data-translate-id="revealRadius">Loading help text...</span></span>
+                </label>
+                <div class="field-input disabled state-revealRadius-container">
+                    <input type="number" class="state-revealRadius-input" min="0" max="2147483647">
                 </div>
             </div>
 

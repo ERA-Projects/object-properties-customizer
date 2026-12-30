@@ -87,7 +87,6 @@ const processJsonFile = (fileContent, dom, updateJsonPreview, updateCustomDefWar
             return;
         }
         
-        // Extract all objects from the file
         const objects = extractObjectsFromJson(jsonData);
         
         if (objects.length === 0) {
@@ -100,6 +99,9 @@ const processJsonFile = (fileContent, dom, updateJsonPreview, updateCustomDefWar
         
         // Only reset form if JSON is valid and properly structured
         resetForm(dom);
+        dom.importedConfig = jsonData;
+        document.getElementById('extended-info').checked =
+            Number(jsonData.RMG.settings?.creatureBanks?.extendedDlgInformation ?? 0) !== 0;
         
         // Use the first object to populate the form
         // The other objects are now stored in the objects list and accessible through the selector
@@ -144,7 +146,7 @@ const loadFirstObject = (jsonData, dom, updateJsonPreview, updateCustomDefWarnin
     }
     
     // Get the first type
-    const firstType = typeKeys[0];
+    const firstType = '16';
     dom.objectTypeInput.textContent = firstType; // Set the type 
     
     // Get the subtypes of this type
@@ -194,18 +196,10 @@ const extractObjectsFromJson = (jsonData) => {
     
     // Loop through each type
     const objectGeneration = jsonData.RMG.objectGeneration;
-    Object.keys(objectGeneration).forEach(type => {
-        // Loop through each subtype in this type
-        const typeObjects = objectGeneration[type];
-        Object.keys(typeObjects).forEach(subtype => {
-            // Add this object to our list
-            objects.push({
-                type: type,
-                subtype: subtype,
-                data: typeObjects[subtype]
-            });
-        });
-    });
+    const banks = objectGeneration['16'];
+    for (const [subtype, data] of Object.entries(banks)) {
+        objects.push({ type: '16', subtype, data });
+    }
     
     return objects;
 };
@@ -354,6 +348,7 @@ const resetForm = (dom) => {
     // Clear text field
     document.getElementById('text-visit').value = '';
     document.getElementById('text-victory').value = '';
+    document.getElementById('text-plundered').value = '';
     
     // Reset troop placement
     document.getElementById('isBank')?.querySelector('option[value="true"]')?.setAttribute('selected', true);
@@ -615,6 +610,7 @@ const populateRequiredFields = (data, dom, errors, validatePropertyInput) => {
  */
 const populateOptionalFields = (data, dom, errors) => {
     // Name
+    dom.descriptionInput.value = data.description ?? '';
     if (data.name !== undefined) {
         const nameCheckbox = document.getElementById('name-checkbox');
         if (nameCheckbox && !nameCheckbox.checked) {
@@ -660,7 +656,7 @@ const populateOptionalFields = (data, dom, errors) => {
     }
     
     // Text
-    if (data.text && (data.text.visit || data.text.victory)) {
+    if (data.text && (data.text.visit || data.text.victory || data.text.plundered)) {
         const textCheckbox = document.getElementById('text-checkbox');
         if (textCheckbox && !textCheckbox.checked) {
             textCheckbox.checked = true;
@@ -681,6 +677,13 @@ const populateOptionalFields = (data, dom, errors) => {
             if (victoryTextarea) {
                 victoryTextarea.value = data.text.victory;
                 victoryTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
+        if (data.text.plundered) {
+            const plunderedTextarea = document.getElementById('text-plundered');
+            if (plunderedTextarea) {
+                plunderedTextarea.value = data.text.plundered;
+                plunderedTextarea.dispatchEvent(new Event('input', { bubbles: true }));
             }
         }
     }
@@ -1043,6 +1046,7 @@ const populateStateFields = (stateData, stateIndex, errors) => {
     populateSimpleStateField(stateItem, stateData, 'luck', 'state-luck-checkbox', 'state-luck-input');
     populateSimpleStateField(stateItem, stateData, 'spellPoints', 'state-spellPoints-checkbox', 'state-spellPoints-input');
     populateSimpleStateField(stateItem, stateData, 'experience', 'state-experience-checkbox', 'state-experience-input');
+    populateSimpleStateField(stateItem, stateData, 'revealRadius', 'state-revealRadius-checkbox', 'state-revealRadius-input');
     populateSimpleStateField(stateItem, stateData, 'customDef', 'state-customDef-checkbox', 'state-customDef-input');
     populateSimpleStateField(stateItem, stateData, 'chance', 'state-chance-checkbox', 'state-chance-input');
 };

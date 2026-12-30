@@ -23,11 +23,13 @@ export const dom = {
     enabledSelect: document.getElementById('enabled'),
     valueInput: document.getElementById('value'),
     densityInput: document.getElementById('density'),
+    descriptionInput: document.getElementById('description'),
     nameInput: document.getElementById('name'),
     soundEnterInput: document.getElementById('sound-enter'),
     soundLoopInput: document.getElementById('sound-loop'),
     textVisitTextarea: document.getElementById('text-visit'),
     textVictoryTextarea: document.getElementById('text-victory'),
+    textPlunderedTextarea: document.getElementById('text-plundered'),
     statesItemsContainer: document.getElementById('states-items'),
     addStateButton: document.getElementById('add-state'),
     // Bottom Controls

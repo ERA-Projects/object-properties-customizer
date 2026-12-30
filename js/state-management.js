@@ -179,6 +179,7 @@ const addState = (dom, updateJsonPreview, updateCustomDefWarnings, addSpellToSta
             'luck': '.state-luck-checkbox',
             'spellPoints': '.state-spellPoints-checkbox',
             'experience': '.state-experience-checkbox',
+            'revealRadius': '.state-revealRadius-checkbox',
             'artifactIds': '.state-artifactIds-checkbox',
             'artifactTypeCounts': '.state-artifactTypeCounts-checkbox',
             'resources': '.state-resources-checkbox',

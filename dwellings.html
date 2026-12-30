@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ERA · Dwellings</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./img/icon-64.png">
+    <link rel="stylesheet" href="./css/styles.css">
+    <link rel="stylesheet" href="./css/dwellings.css">
+    <script type="module" src="./js/dwellings.js"></script>
+</head>
+<body>
+<header>
+    <a href="./index.html" id="back"></a>
+    <h1 id="title"></h1>
+    <select id="language" aria-label="Language"><option value="ru">Русский</option><option value="en">English</option></select>
+</header>
+<main>
+    <section>
+        <div class="actions">
+            <label id="open" for="file"></label>
+            <input id="file" type="file" accept=".json,application/json">
+        </div>
+        <div class="actions">
+            <select id="entries" aria-label="Object"></select>
+            <button id="add">+</button>
+            <button id="remove"></button>
+        </div>
+        <form id="editor"></form>
+    </section>
+    <section>
+        <div class="actions"><strong>JSON</strong><button id="save"></button></div>
+        <p role="alert" id="error"></p>
+        <pre id="preview"></pre>
+    </section>
+</main>
+</body>
+</html>

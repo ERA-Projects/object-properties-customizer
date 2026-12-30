@@ -155,6 +155,11 @@ document.addEventListener('DOMContentLoaded', () => {
         handleInstallPrompt = setupPWA(dom);
         addInitialState(dom, () => addState(dom, updateJsonPreview, updateCustomDefWarnings, (stateItem, update) => addSpellToState(stateItem, update, getTranslations(), updateJsonPreview), getTranslations()), updateStateTabs); // Add the first state block
         updatePropertyRemoveButtons(); // Initialize property remove buttons visibility
+        dom.descriptionInput.addEventListener('input', updateJsonPreview);
+        document.getElementById('extended-info').addEventListener('change', () => {
+            formModified = true;
+            updateJsonPreview();
+        });
         updateJsonPreview(); // Initial JSON preview
         updateSaveButtonState(); // Initial save button state
         updateAllLineBreakIndicators(); // Initial check for textareas
@@ -446,7 +451,9 @@ document.addEventListener('DOMContentLoaded', () => {
         dom.textVisitTextarea.addEventListener('mouseup', () => updateLineBreakIndicators(dom.textVisitTextarea));
         dom.textVisitTextarea.addEventListener('input', () => updateLineBreakIndicators(dom.textVisitTextarea));
         dom.textVictoryTextarea.addEventListener('mouseup', () => updateLineBreakIndicators(dom.textVictoryTextarea));
+        dom.textPlunderedTextarea.addEventListener('mouseup', () => updateLineBreakIndicators(dom.textPlunderedTextarea));
         dom.textVictoryTextarea.addEventListener('input', () => updateLineBreakIndicators(dom.textVictoryTextarea));
+        dom.textPlunderedTextarea.addEventListener('input', () => updateLineBreakIndicators(dom.textPlunderedTextarea));
 
         // Make sure we update property warnings when subtype changes
         dom.objectSubtypeInput.addEventListener('input', () => {
@@ -487,7 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            if (target.classList.contains('state-experience-input')) {
+            if (target.matches('.state-experience-input, .state-revealRadius-input')) {
                 // Ensure value is within 0 to 2,147,483,647 range
                 if (target.value !== '') {
                     const value = parseInt(target.value);
@@ -930,6 +937,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (objectsList.length <= 1) {
                     // Reset functionality
                     if (confirm(translations.resetConfirmation)) {
+                        dom.importedConfig = undefined;
+                        document.getElementById('extended-info').checked = false;
                         resetEditorForm();
                         updateJsonPreview();
                         updateSaveButtonState();
@@ -968,11 +977,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         // Clear all text inputs in optional sections
+        dom.descriptionInput.value = '';
         if (dom.nameInput) dom.nameInput.value = '';
         if (dom.soundEnterInput) dom.soundEnterInput.value = '';
         if (dom.soundLoopInput) dom.soundLoopInput.value = '';
         if (dom.textVisitTextarea) dom.textVisitTextarea.value = '';
         if (dom.textVictoryTextarea) dom.textVictoryTextarea.value = '';
+        if (dom.textPlunderedTextarea) dom.textPlunderedTextarea.value = '';
         
         // Reset properties container
         const propertyItems = dom.propertiesContainer.querySelectorAll('.property-item');

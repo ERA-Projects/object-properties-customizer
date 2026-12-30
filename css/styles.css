@@ -1692,3 +1692,6 @@ input[type="checkbox"]:focus + .toggle-switch {
         align-self: flex-end;
     }
 }
+
+.header-controls { flex-wrap: wrap; }
+#dwellings-link { color: var(--text-color); }

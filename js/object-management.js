@@ -288,7 +288,7 @@ export const captureFormState = (dom) => {
     // Create an object to store all form data
     const formData = {
         properties: Array.from(dom.propertiesContainer.querySelectorAll('.property-input'))
-            .map(input => input.value),
+            .map(input => input.value).filter(value => value.trim()),
     };
 
     // Object Generation
@@ -299,6 +299,7 @@ export const captureFormState = (dom) => {
     }
 
     // Optional fields
+    if (dom.descriptionInput.value.trim()) formData.description = dom.descriptionInput.value;
     if (document.getElementById('name-checkbox').checked && dom.nameInput.value.trim()) {
         formData.name = dom.nameInput.value;
     }
@@ -316,10 +317,12 @@ export const captureFormState = (dom) => {
     if (document.getElementById('text-checkbox').checked) {
         const visit = dom.textVisitTextarea.value;
         const victory = dom.textVictoryTextarea.value;
-        if (visit.trim() || victory.trim()) {
+        const plundered = dom.textPlunderedTextarea.value;
+        if (visit.trim() || victory.trim() || plundered.trim()) {
             formData.text = {};
             if (visit.trim()) formData.text.visit = visit;
             if (victory.trim()) formData.text.victory = victory;
+            if (plundered.trim()) formData.text.plundered = plundered;
         }
     }
 
@@ -358,7 +361,7 @@ export const captureFormState = (dom) => {
         if (stateItems.length > 0) {
             formData.states = [];
             
-            stateItems.forEach(stateElement => {
+            stateItems.forEach((stateElement, stateIndex) => {
                 const stateObj = {};
                 
                 // Helper functions for extracting values from state
@@ -394,6 +397,10 @@ export const captureFormState = (dom) => {
                 if (getCheckboxValue('.state-experience-checkbox')) {
                     const value = parseInt(getInputValue('.state-experience-input'));
                     if (!isNaN(value)) stateObj.experience = value;
+                }
+                if (getCheckboxValue('.state-revealRadius-checkbox')) {
+                    const value = parseInt(getInputValue('.state-revealRadius-input'));
+                    if (value >= 0) stateObj.revealRadius = value;
                 }
                 
                 // Creature Reward
@@ -579,8 +586,9 @@ export const captureFormState = (dom) => {
                     }
                 }
                 
-                // Add state to array only if it contains data
+                // The bank plugin reads states by position, including empty earlier states.
                 if (Object.keys(stateObj).length > 0) {
+                    while (formData.states.length < stateIndex) formData.states.push({});
                     formData.states.push(stateObj);
                 }
             });
@@ -675,6 +683,7 @@ export const loadObjectData = (
     }
     
     // Restore name field
+    dom.descriptionInput.value = data.description ?? '';
     if (data.name) {
         const nameCheckbox = document.getElementById('name-checkbox');
         if (nameCheckbox) {
@@ -702,7 +711,7 @@ export const loadObjectData = (
     }
     
     // Restore text field
-    if (data.text && (data.text.visit || data.text.victory)) {
+    if (data.text && (data.text.visit || data.text.victory || data.text.plundered)) {
         const textCheckbox = document.getElementById('text-checkbox');
         if (textCheckbox) {
             textCheckbox.checked = true;
@@ -715,6 +724,10 @@ export const loadObjectData = (
         if (data.text.victory) {
             dom.textVictoryTextarea.value = data.text.victory;
             updateLineBreakIndicators(dom.textVictoryTextarea);
+        }
+        if (data.text.plundered) {
+            dom.textPlunderedTextarea.value = data.text.plundered;
+            updateLineBreakIndicators(dom.textPlunderedTextarea);
         }
     }
     
@@ -919,6 +932,7 @@ export const resetStateItem = (stateItem) => {
         '.state-luck-input',         // luck
         '.state-spellPoints-input',  // spellPoints
         '.state-experience-input',   // experience
+        '.state-revealRadius-input',   // revealRadius
         '.state-chance-input',       // chance
         '.state-artifactTypeCounts-treasure', '.state-artifactTypeCounts-minor',
         '.state-artifactTypeCounts-major', '.state-artifactTypeCounts-relic' // artifactTypeCounts
@@ -1023,6 +1037,16 @@ export const populateStateItem = (stateItem, stateData, updateSpellTabs) => {
             experienceCheckbox.checked = true;
             experienceCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
             experienceInput.value = stateData.experience;
+        }
+    }
+    // Restore revealRadius
+    if (stateData.revealRadius !== undefined) {
+        const revealRadiusCheckbox = stateItem.querySelector('.state-revealRadius-checkbox');
+        const revealRadiusInput = stateItem.querySelector('.state-revealRadius-input');
+        if (revealRadiusCheckbox && revealRadiusInput) {
+            revealRadiusCheckbox.checked = true;
+            revealRadiusCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+            revealRadiusInput.value = stateData.revealRadius;
         }
     }
     

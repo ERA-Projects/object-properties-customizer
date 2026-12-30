@@ -75,14 +75,19 @@ export const buildJsonObject = (dom, state = {}) => {
         currentObjectIndex = 0 
     } = state;
     
-    // Создаем финальный объект для всех типов и подтипов
-    const finalObj = {
-        "RMG": {
-            "objectGeneration": {}
-        }
-    };
+    const source = dom.importedConfig ?? {};
+    const generation = { ...source.RMG?.objectGeneration };
+    delete generation['16'];
+    const finalObj = { ...source, RMG: { ...source.RMG, objectGeneration: generation } };
+    const info = document.getElementById('extended-info');
+    const settings = source.RMG?.settings;
+    if (info.checked || settings?.creatureBanks?.extendedDlgInformation !== undefined) {
+        finalObj.RMG.settings = {
+            ...settings,
+            creatureBanks: { ...settings?.creatureBanks, extendedDlgInformation: Number(info.checked) }
+        };
+    }
 
-    // Если нет объектов в списке, используем текущие данные формы
     if (!objectsList || objectsList.length === 0) {
         const innerJsonObj = buildInnerJsonObject(dom, usingDefaultAttackers, usingDefaultDefenders);
         const type = dom.objectTypeInput ? dom.objectTypeInput.textContent : '16';
@@ -166,6 +171,7 @@ const buildInnerJsonObject = (dom, usingDefaultAttackers, usingDefaultDefenders)
     }
 
     // --- Optional: Top Level Fields ---
+    if (dom.descriptionInput.value.trim()) innerJsonObj.description = dom.descriptionInput.value;
     if (document.getElementById('name-checkbox').checked && dom.nameInput.value.trim()) {
         innerJsonObj.name = dom.nameInput.value.trim();
     }
@@ -183,10 +189,12 @@ const buildInnerJsonObject = (dom, usingDefaultAttackers, usingDefaultDefenders)
     if (document.getElementById('text-checkbox').checked) {
         const visit = dom.textVisitTextarea.value;
         const victory = dom.textVictoryTextarea.value;
-        if (visit.trim() || victory.trim()) {
+        const plundered = dom.textPlunderedTextarea.value;
+        if (visit.trim() || victory.trim() || plundered.trim()) {
             innerJsonObj.text = {};
             if (visit.trim()) innerJsonObj.text.visit = visit;
             if (victory.trim()) innerJsonObj.text.victory = victory;
+            if (plundered.trim()) innerJsonObj.text.plundered = plundered;
         }
     }
 
@@ -202,7 +210,7 @@ const buildInnerJsonObject = (dom, usingDefaultAttackers, usingDefaultDefenders)
                 return warningIcon && warningIcon.style.display !== 'none';
             });
 
-            stateItems.forEach(stateElement => {
+            stateItems.forEach((stateElement, stateIndex) => {
                 const stateObj = {};
                 const getCheckbox = (cls) => stateElement.querySelector(`.${cls}`);
                 const getContainer = (cls) => stateElement.querySelector(`.${cls}`);
@@ -249,6 +257,10 @@ const buildInnerJsonObject = (dom, usingDefaultAttackers, usingDefaultDefenders)
                  if (getCheckbox('state-experience-checkbox').checked) {
                     const exp = getParsedInt('state-experience-container');
                      if (exp !== undefined && exp >= 0) stateObj.experience = exp;
+                }
+                if (getCheckbox('state-revealRadius-checkbox').checked) {
+                    const radius = getParsedInt('state-revealRadius-container');
+                    if (radius !== undefined && radius >= 0) stateObj.revealRadius = radius;
                 }
                 if (getCheckbox('state-artifactIds-checkbox').checked) {
                     // Get values from individual artifact id fields
@@ -493,8 +505,9 @@ const buildInnerJsonObject = (dom, usingDefaultAttackers, usingDefaultDefenders)
                     }
                 }
 
-                // Only add the state object if it contains any properties
+                // The bank plugin reads states by position, including empty earlier states.
                 if (Object.keys(stateObj).length > 0) {
+                    while (innerJsonObj.states.length < stateIndex) innerJsonObj.states.push({});
                     innerJsonObj.states.push(stateObj);
                 }
             });

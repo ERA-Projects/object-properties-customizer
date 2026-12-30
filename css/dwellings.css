@@ -1,0 +1,16 @@
+body { display: block; height: auto; overflow: auto; }
+header, main { max-width: 1280px; margin: auto; padding: 1rem; }
+header, .actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+header { justify-content: space-between; }
+header a { color: var(--text-color); }
+main, form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+section { padding: 1rem; border-radius: .6rem; background: var(--secondary-bg); }
+.actions { margin-bottom: 1rem; }
+.actions select, strong { flex: 1; }
+input, textarea, select { box-sizing: border-box; max-width: 100%; padding: .5rem; }
+form label { display: grid; gap: .4rem; }
+form .wide, small { grid-column: 1 / -1; }
+textarea { min-height: 5rem; resize: vertical; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 75vh; overflow: auto; }
+#error { color: var(--error-border); }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; } }

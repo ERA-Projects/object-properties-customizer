@@ -29,6 +29,9 @@ const loadLanguage = async (lang, dom, updateActions) => {
             throw new Error(`Failed to load language file: ${response.status}`);
         }
         translations = await response.json();
+        document.getElementById('description-label').textContent = lang === 'ru' ? 'Описание' : 'Description';
+        document.getElementById('extended-label').textContent = lang === 'ru' ? 'Подробный диалог банка' : 'Extended bank dialog';
+        document.getElementById('dwellings-link').textContent = lang === 'ru' ? 'Жилища' : 'Dwellings';
         // Store translations globally for components that might not have direct access
         window.appTranslations = translations;
         currentLang = lang;
@@ -243,6 +246,7 @@ const updateUILanguage = (dom, updateActions) => {
     updateTooltipContent('help-text', 'text');
     updateTooltipContent('help-textVisit', 'textVisit');
     updateTooltipContent('help-textVictory', 'textVictory');
+    updateTooltipContent('help-textPlundered', 'textPlundered');
     updateTooltipContent('help-states', 'states');
     updateTooltipContent('help-troopPlacement', 'troopPlacement');
     updateTooltipContent('help-isBank', 'isBank');
@@ -276,6 +280,7 @@ const updateUILanguage = (dom, updateActions) => {
     setPlaceholder(dom.soundLoopInput, translations.soundPlaceholder);
     setPlaceholder(dom.textVisitTextarea, translations.textVisitPlaceholder);
     setPlaceholder(dom.textVictoryTextarea, translations.textVictoryPlaceholder);
+    setPlaceholder(dom.textPlunderedTextarea, translations.textPlunderedPlaceholder);
     // Placeholders inside dynamic elements are set during cloning
 
     // Update spellFlags dropdown options
@@ -571,6 +576,7 @@ const updateFieldLabels = () => {
         'luck': '.state-luck-checkbox',
         'spellPoints': '.state-spellPoints-checkbox',
         'experience': '.state-experience-checkbox',
+        'revealRadius': '.state-revealRadius-checkbox',
         'artifactIds': '.state-artifactIds-checkbox',
         'artifactTypeCounts': '.state-artifactTypeCounts-checkbox',
         'resources': '.state-resources-checkbox',
@@ -768,6 +774,7 @@ const updateFieldLabels = () => {
         { selector: 'label[for="sound-enter"]', key: 'enter' },
         { selector: 'label[for="sound-loop"]', key: 'loop' },
         { selector: 'label[for="text-visit"]', key: 'visit' },
+        { selector: 'label[for="text-plundered"]', key: 'plundered' },
         { selector: 'label[for="isBank"]', key: 'isBank' },
         { selector: 'label[for="attackers"]', key: 'attackers' },
         { selector: 'label[for="defenders"]', key: 'defenders' }
